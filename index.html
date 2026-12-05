@@ -1,0 +1,1505 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2A1222" />
+  <title>A Hundred Words of Confession</title>
+  <style>
+    :root {
+      --orange: #FF6A00;
+      --amber: #FF9E1B;
+      --pink: #FF2E93;
+      --rose: #C9186A;
+      --panel: rgba(42, 18, 34, 0.94);
+      --panel-hover: rgba(61, 24, 49, 0.98);
+      --card: rgba(58, 23, 47, 0.95);
+      --white: #FFFFFF;
+      --soft: #FFE6F2;
+      --gold: #FFD166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--white);
+      background-color: var(--orange);
+      overflow-x: hidden;
+    }
+
+    .swirl-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 22% 25%, rgba(255, 158, 27, 0.90) 0%, transparent 45%),
+        radial-gradient(circle at 78% 22%, rgba(255, 46, 147, 0.88) 0%, transparent 48%),
+        radial-gradient(circle at 72% 80%, rgba(255, 106, 0, 0.92) 0%, transparent 52%),
+        radial-gradient(circle at 26% 78%, rgba(201, 24, 106, 0.85) 0%, transparent 50%),
+        conic-gradient(from 135deg at 52% 50%, #FF6A00, #FF2E93, #FF9E1B, #FF2E93, #FF6A00);
+      filter: blur(10px) saturate(1.18);
+      transform: scale(1.08);
+    }
+
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+      padding: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 0. MAIN TITLE SCREEN */
+    #title-screen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .title-card {
+      width: 100%;
+      max-width: 660px;
+      background: var(--panel);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 36px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+    }
+
+    .main-title {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.75rem, 6.5vw, 2.75rem);
+      line-height: 1.18;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .meta-line {
+      font-size: clamp(0.92rem, 3.5vw, 1.1rem);
+      font-weight: 700;
+      color: var(--soft);
+      margin-bottom: 12px;
+    }
+
+    .quote-line {
+      margin: 0 auto 28px;
+      max-width: 540px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 3.6vw, 1.05rem);
+      line-height: 1.5;
+      color: var(--white);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--white);
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-proceed {
+      background: var(--orange);
+      font-size: 1.08rem;
+      padding: 13px 32px;
+    }
+
+    .btn-proceed:hover {
+      background: var(--pink);
+    }
+
+    .btn-secondary {
+      background: var(--rose);
+      font-size: 0.92rem;
+      padding: 9px 14px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--orange);
+    }
+
+    .btn-next {
+      background: var(--orange);
+      font-size: 0.95rem;
+      padding: 10px 18px;
+    }
+
+    .btn-next:hover {
+      background: var(--pink);
+    }
+
+    /* 1. COLLECTION SCREEN */
+    .panel-shell {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .lib-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lib-heading {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.3rem, 5vw, 2.05rem);
+      color: var(--gold);
+    }
+
+    .lib-sub {
+      margin: 6px 0 4px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--soft);
+    }
+
+    .lib-quote {
+      margin: 0 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--white);
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .search-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      flex-wrap: wrap;
+    }
+
+    .search-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--soft);
+    }
+
+    .search-input {
+      flex: 1 1 200px;
+      max-width: 380px;
+      background: #4A1E3B;
+      color: var(--white);
+      border: 1px solid var(--pink);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+    }
+
+    .count-tag {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .screen {
+        padding: 24px;
+      }
+      .panel-shell {
+        padding: 24px;
+      }
+    }
+
+    @media (min-width: 1000px) {
+      .cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .word-card {
+      background: var(--card);
+      border: 1px solid var(--orange);
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .word-card.alt-border {
+      border-color: var(--pink);
+    }
+
+    .word-card:hover {
+      background: var(--panel-hover);
+      transform: translateY(-2px);
+    }
+
+    .word-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .word-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.05rem, 3.8vw, 1.28rem);
+      color: var(--white);
+      word-break: break-word;
+    }
+
+    .word-preview {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      line-height: 1.38;
+      color: var(--soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 2. READER SCREEN */
+    .reader-shell {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .bar-box {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .letter-box {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: clamp(22px, 6vw, 44px) clamp(18px, 5vw, 48px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+      flex: 1;
+    }
+
+    .letter-title {
+      margin: 0 0 6px;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.65rem, 6vw, 2.4rem);
+      color: var(--white);
+    }
+
+    .letter-meta {
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--soft);
+      margin-bottom: 18px;
+    }
+
+    .divider {
+      height: 2px;
+      width: min(75%, 420px);
+      margin: 0 auto 22px;
+      background: var(--orange);
+      border-radius: 2px;
+    }
+
+    .letter-content {
+      margin: 0;
+      white-space: pre-line;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.02rem, 3.8vw, 1.25rem);
+      line-height: 1.72;
+      color: var(--white);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--soft);
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="swirl-bg" aria-hidden="true"></div>
+
+  <!-- 0. MAIN TITLE VIEW -->
+  <section id="title-screen" class="screen active">
+    <div class="title-card">
+      <h1 class="main-title">A HUNDRED WORDS OF CONFESSION</h1>
+      <div class="meta-line">From: Knight &nbsp;|&nbsp; To: Princess</div>
+      <p class="quote-line">
+        "Every confession has a title, every letter has a recipient, and every word has a reason for being written."
+      </p>
+      <button id="proceed-btn" class="btn btn-proceed" type="button">Proceed &rarr;</button>
+    </div>
+  </section>
+
+  <!-- 1. COLLECTION VIEW -->
+  <section id="library-screen" class="screen">
+    <div class="panel-shell">
+      <div class="lib-top">
+        <h2 class="lib-heading">A HUNDRED WORDS OF CONFESSION</h2>
+        <button id="back-title-btn" class="btn btn-secondary" type="button">&larr; Title</button>
+      </div>
+      <div class="lib-sub">From: Knight &nbsp;|&nbsp; To: Princess</div>
+      <p class="lib-quote">
+        "Every confession has a title, every letter has a recipient, and every word has a reason for being written."
+      </p>
+
+      <div class="search-bar">
+        <div class="search-left">
+          <label class="search-label" for="search-input">Search word or meaning:</label>
+          <input id="search-input" class="search-input" type="text" placeholder="Type a word or phrase..." autocomplete="off" />
+        </div>
+        <span id="count-tag" class="count-tag"></span>
+      </div>
+
+      <div id="cards-grid" class="cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- 2. READER VIEW -->
+  <section id="reader-screen" class="screen">
+    <div class="reader-shell">
+      <div class="bar-box">
+        <button id="back-collection-btn" class="btn btn-secondary" type="button">&larr; Back to Collection</button>
+        <span id="progress-text" class="progress-text"></span>
+      </div>
+
+      <article id="letter-box" class="letter-box">
+        <h2 id="letter-title" class="letter-title"></h2>
+        <div id="letter-meta" class="letter-meta"></div>
+        <div class="divider"></div>
+        <p id="letter-content" class="letter-content"></p>
+      </article>
+
+      <div class="bar-box">
+        <button id="prev-btn" class="btn btn-secondary" type="button">&larr; Previous</button>
+        <button id="next-btn" class="btn btn-next" type="button">Next &rarr;</button>
+      </div>
+      <div class="swipe-hint">Tip: Swipe left or right on the letter to switch confessions</div>
+    </div>
+  </section>
+
+  <script>
+    const CONFESSIONS = [
+      {
+        title: "Pagsulyap",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa isang punto ng aking paglalakbay. Sapat na ang pasulyap sulyap sa iyo. " +
+          "Sapat ng alam kong nariyan ka at nakikita ko. Sapat ng kilala ko ang hugis ng iyong ngiti. " +
+          "Sapat ng makilala ka kahit naka talikod. Sapat ng tandaan ang iyong mga ngiti.\n\n" +
+          "Sapat ang lahat ng maliit na bagay, kasi sino ba naman ako para saiyo?\n\n" +
+          "Sa puntong iyon, naintindihan kong para sayo tumitibok ang puso kong akala ko'y para sa iba."
+      },
+      {
+        title: "Paglingon",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Lingon mo lang parang kakaibang pakiramdam na bumubutas sa puso kong kasing solido ng bato.\n" +
+          "Pano naman manlalaban?"
+      },
+      {
+        title: "Estranghero",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Para sayo ako ma'y estranghero, ngunit nais kong malaman mong narito ako upang magpakilala ng lubos."
+      },
+      {
+        title: "Curiosity",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I still remember how curious I am when I first laid eyes on you. How you became who you are. The " +
+          "kid behind your strong personality. The curve of your smile. How deep is your dimples. How are you " +
+          "when happy, sad, crying, laughing.\n\n" +
+          "Just like a kid, who wonders what's there in a world. How sun gives light. Why is night dark. The smell " +
+          "of new fried hatdog. I wanna know small yet big things about you. I wanna know you, I wanna know " +
+          "who you are.\n\n" +
+          "I wonder about you, the way I wonder what it feels like loving you."
+      },
+      {
+        title: "Admiration",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Just like the usual concept of love. It started by looking at you in a distance where your dancing " +
+          "beauty revolves around your dashing self. In the silence of chaos, you're there minding your own, " +
+          "almost like an angel serving a deity with silence.\n\n" +
+          "It was just an admiration, it should be. But, i'm just a mere human, what can I do? I'm fascinated by " +
+          "everything you have. Thinking of those moments it feels surreal to even breathe the same air as you.\n\n" +
+          "Hearing your angelic voice for the first time is what heals a tired body, an aching heart, and an " +
+          "overloaded mind.\n\n" +
+          "You and your GODDAMN SMILE is a problem.\n\n" +
+          "If someone will ask how admiration feels like, i'd tell your name. Eye to eye. No second thought. Just you."
+      },
+      {
+        title: "Fascination",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I have never experience a fascination the way I experienced it when I first saw you. I remember how I " +
+          "voted for you as the most beautiful CE1B. And that day, something within my mortal body cannot " +
+          "explain, the fascination I felt. It almost feels like \"The love at first sight.\" a phenomenon I never " +
+          "believe even once in my 18 years of life.\n\n" +
+          "It was something I would never erase in my life. That feeling. That emotion. I saw a beauty that never " +
+          "demands attention, yet it attracts even with the same pole.\n\n" +
+          "Amazing. Breathtaking."
+      },
+      {
+        title: "Dream",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Familiarity. The first time I saw you, it felt so familiar. Like, those story in our childhood. Like, those " +
+          "taste of candies. Too familiar not to recognize.\n\n" +
+          "I'm confused, it's just flick of memory, yet it alives every bit of dopamine. Those eyes, those smiles, it " +
+          "is just like I already memorized it even before I saw you.\n\n" +
+          "I saw you in my dream. Even before the connection existed.\n" +
+          "Confusing. I never seen you in full white, yet I still remember how beautiful you are."
+      },
+      {
+        title: "Hiraya",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Hindi ko inaasahang ang mga ngiting iyon sa aking hiraya, ay matatagpuan ko. Hindi ako sigurado " +
+          "kung saiyo ba iyon, pero sigurado akong hawig iyon ng mga ngiti mo.\n\n" +
+          "Kung hindi ikaw yon, masyadong perpekto ang pag kakagaya."
+      },
+      {
+        title: "Tagalupa",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa mundong mayroon ako na para sa lahat na ang tawag ay taga lupa, ika'y kakaiba. Parang isang " +
+          "karakter sa isang anime, laro o palabas.\n\n" +
+          "Kakaiba. Yung tipo ng kakaiba na hindi kayang ilarawan ng simpleng tagalupa. Ganoon.\n\n" +
+          "Kaya't gumawa ako ng mundo kong ikaw lang ang naroon. Doon, walang tagalupa, walang kahit sino.\n" +
+          "Tanginang ngiti mo lang at mga matang kahugis ng buwan.\n\n" +
+          "Isa ako sakanila."
+      },
+      {
+        title: "Bago",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Pamilya. School. Kaibigan. Umiikot lamang sa ganito ang buhay ko, parang isang sirkulong mahirap " +
+          "ng putulin, kaya hinayaan ko na, kasi baka mawala lang ako.\n\n" +
+          "Pero, nakilala kita. Bago.\n" +
+          "Bagong pakiramdam, na pamilyar pero hindi ko naman naranasan pa. Hindi ko alam paano. Pero, " +
+          "ikaw ang nagbigay ng bago saakin."
+      },
+      {
+        title: "Pagkagiliw",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Hindi bastang saya. Pagkagiliw. Sa tuwing nasisilayan ng aking mata ang iyo, para nitong gusto kong " +
+          "umalis saakin at kilalanin ang iyo. Ganoong giliw. Yung makita kalang na nakangiti sapat na upang " +
+          "maramdaman na magaan ang mundo.\n\n" +
+          "Nakakagiliw, hindi lang dahil gusto kita. Kundi dahil ikaw yan. Sa bawat pag tangis, bungisngis ang " +
+          "dulot nito saakin. Wala ng paglagyan ang saya, at pagkagiliw sayong mga mata."
+      },
+      {
+        title: "Ngiti",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Siguro makikita mo sa lahat ng mga salita, ang salitang \"ngiti.\" Pinili kong ayun ang sabihin, tas halos " +
+          "sa lahat ng taong aking nakasalamuha, ngiti mo ang pinakamaganda.\n\n" +
+          "Isa pa. Ang pinaka paborito kong kurba ng isang tao ay ang kanilang ngiti. Nagbibigay ng sinseridad " +
+          "sa kasayahan.\n\n" +
+          "Mga ngiti mo lang."
+      },
+      {
+        title: "Pagngiti",
+        from: "Knight",
+        to: "Princess",
+        content: "Dulot mo."
+      },
+      {
+        title: "Butterflies",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Have you ever seen a butterfly before? I think so. But, have you ever feel it? Me? Everytime your " +
+          "presence is present. It almost feels like a sin to even feel this kind of thing, yet I still chose to embrace it.\n\n" +
+          "So much of them, that it fills every hole in my heart. It's not just a normal butterfly. They are those who " +
+          "chase a lover.\n\n" +
+          "Ow, I wish I can see you again for the first time.\n" +
+          "Millions of butterfly. You made like a fool. You made me like a butterfly."
+      },
+      {
+        title: "Eyeball",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "White, brown. A normal kind of color the eyes of human possess. But, mine when I saw yours.\n" +
+          "Rainbow. Too colorful, too excited. It feels like it saw a forever in yours.\n\n" +
+          "Eye is one of the most powerful weapon for an observer. Yet, it offs the observation mode, when it " +
+          "saw yours, it doesn't think twice. Just off. Never cared what I might miss.\n\n" +
+          "What can I do? They're yours."
+      },
+      {
+        title: "Roam",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I'm the type of person where I only wanted to stay in one place. I'm always getting tired to the idea of " +
+          "roaming around.\n\n" +
+          "Until my eyes feels lost when it's not seeing your beautiful smile.\n" +
+          "So I roam, canteen, benches. Just a short glance is enough to boost a full day energy.\n\n" +
+          "That's your power."
+      },
+      {
+        title: "Pananabik",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Kung ang lahat ay pangarap ang sabado, ako ang lunes hanggang biyernes. Mga araw na libre kang " +
+          "makita, mga araw na hindi ko kailangang hanapin ka sa lugar na alam kong wala ka. Kapanapanabik " +
+          "ang pagaaral sa paaralang naroon ka.\n\n" +
+          "Mas gusto kong gawing pahinga ang mga nakakapagod na araw na ikaw ay nasisilayan. Kaysa mga " +
+          "araw na hindi pagod ngunit wala ka.\n\n" +
+          "Kung tatanungin ako, kanino ang sabado ko? Sa pangungulila saiyo."
+      },
+      {
+        title: "Bukas",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Masayang bukas. Lalo't pag gising ikaw agad ang tanging isip. Umagang umaga, tila kailangang " +
+          "bumangon agad, upang makapasok ng maaga. Hindi ba't nakakainis?\n\n" +
+          "Hindi. Dahil alam kong sa unang tungtong ko sa paaralan, masisilayan kita. Ang mga ngiti mo. Ang " +
+          "paghawi mo sa iyong buhok.\n\n" +
+          "Kaya't masaya ang bukas."
+      },
+      {
+        title: "Saya",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Saya, dulot mo. Hindi lahat ng saya ay totoong. Yung iba balatkayo sa mga malungkot na puso.\n" +
+          "Pero kailan man, hindi ko nakaya na sabihing masaya ako kapag ikaw ang pinaguusapan na ako'y " +
+          "nagsinungaling.\n\n" +
+          "Palaging totoong masaya. Na bago saakin, dahil, kailan man hindi ako naging masaya ng tumatawa.\n" +
+          "Palaging tahimik, dahil sabi nga may balik daw lahat.\n\n" +
+          "Pero, sa punto ng buhay kong nakilala kita.\n" +
+          "Hindi ko pinigilang maging masaya, ano man ang kapalit."
+      },
+      {
+        title: "Jokes",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I always thought joking could save me from the shits of this world. But, Destiny has another way of " +
+          "saying that there's more. And it's you.\n\n" +
+          "Something that could erase a heavy dark feeling in me.\n" +
+          "Joking can only let me forget, but you can heal me."
+      },
+      {
+        title: "Connection",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If there's a path I want to trace. Surely. It is our connection. A connection built from humor, bullying, " +
+          "and banters.\n\n" +
+          "For me, it is not just something to cherish. It is something to live up. Something to take importance.\n" +
+          "Not just existing, but living."
+      },
+      {
+        title: "Gunita",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Parang ang saya lang. Parang gusto ko lang gumamit ng isang salita, upang gunitain ang " +
+          "pagkatagpo ko saiyo.\n\n" +
+          "Sa buhay mo. Sa mga ngiti mo. Sa kasiyahan mo.\n" +
+          "Gunita, para saiyo."
+      },
+      {
+        title: "Akala",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Akala ko pagkatapos ng mga pakiramdam na hindi maipaliwanag. Ay isang pagka mangha lamang.\n" +
+          "Walang pagkagusto. Walang pag-ibig.\n\n" +
+          "Ngunit ng tumagal, mas nakaramdam ako ng kakaiba. Mas palagi kitang iniisip, hindi ko pinapansin, " +
+          "pero araw araw mas madalas. Hanggang sa hinahanap na kita sa kahit anong kantang aking pakinggan.\n\n" +
+          "Akala ko, akala ko lang, pero totoo."
+      },
+      {
+        title: "Pagtangi",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sabi sa mga lumang kasabihan, maraming isda sa karagatan, at maghanap na lamang ng iba. " +
+          "Ngunit, paano kung ang hinihingi ng lalim ko ay ang mga ngiti mo?\n\n" +
+          "Sa dami ng taong aking nasilayan, ikaw ang pinaka natatangi. Marahil parang isang dyamanteng " +
+          "nagniningning sa tuwing nasisikatan ng araw. Or baka naman mga ulap na banayad? Hindi ko alam, " +
+          "basta iba ka sakanila. Iba ka sa iba.\n\n" +
+          "Maraming isda, pero hindi sapat ang dami para pantayan ang kaya mong maabot na lalim. " +
+          "Ironiko, dahil nalunod ang tubig."
+      },
+      {
+        title: "Talinghaga",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa bawat salita, maaaring may talinghaga, nagsisilbing lasa ng mensahe. Ngunit, sa konteksto mo?\n" +
+          "Hindi, walang normal na salita na magpapakita ng pinaramdam mo. Ang naramdaman ko ay parang " +
+          "pagbaba ng ulap, at pagtaas ng mga lupa. Pagka tuyo ng mga ilog, at pagkabaha sa disyerto.\n\n" +
+          "Hindi sapat ang salitang \"Gusto kita\" Dahil simpleng salita ang kayang maglarawan.\n" +
+          "Makabuluhang tanong.\n" +
+          "Talinghaga ang sagot."
+      },
+      {
+        title: "Salita",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Isa akong panatiko ng salita, mga salitang maaaring walang bigay pero kapag pinagsasama may " +
+          "kabuluhan. Ngunit, hindi ganoon kalawak ang aking kaalaman.\n\n" +
+          "Pero, nang makita kita. Parang rumaragasang ideya mula sa aking isip ang dumampi sa tuyot kong isip.\n\n" +
+          "Binibini, binigyan mo ng dahilan ang mga salitang sumayaw sa lampara ko.\n" +
+          "Hindi mo lang basta nilagyan, binigyan mo ng buhay."
+      },
+      {
+        title: "Pagkatha",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Pag gawa, pagkatha, pangalanan mo. Ang mga salita na ang ibig sabihin ay pagbuo.\n" +
+          "Ganito, mga salitang pinagkakaisa upang makabuo ng isang mensaheng ikaw ang laman, ikaw ang " +
+          "paksa. Ang iyong ganda. Mga ngiti. Iyong mga kathang may hugis na nagbibigay buhay sayong " +
+          "pagkatao. Ikaw ang depinisyon ng ugnayang pagkatha.\n\n" +
+          "Hindi man perpekto, pero katha ko. Galing sa puso, kalamnan at mga buto. Para sayo lamang, binibini."
+      },
+      {
+        title: "Pahina",
+        from: "Knight",
+        to: "Princess",
+        content: "Ikaw ay parang mga bagong pahinang hindi ko pa nababasa, ngunit sigurado akong maganda."
+      },
+      {
+        title: "Araw",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Mainit, nakakainis, nakakabanas. Mali, hindi kita ihahalintulad sa araw, kabaliktaran. Hindi dahil " +
+          "malamig, o nakakapawi ng init. Kundi dahil wala lang ang init kung alam kong para sayo. Walang " +
+          "talab sa mga baluti ng pagmamahal ang init, kung ang ikaw, sinta, at ang mga ngiti mo ang kapalit.\n\n" +
+          "Kasi, kahit gaano kainit ang araw, basta sa dulo nito ay may ikaw, mamahalin ang kalangitang bughaw.\n\n" +
+          "Init ng iyong mga pagtanggap, lamig ng iyong mga ngiti, kapalit ay pag asang makakamit ang kung " +
+          "anong meron sa huli."
+      },
+      {
+        title: "Buwan",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Gaya ng liwanag nya. Ganun din ang iyo! Sa madilim na araw ko, ikaw ang nagsisilbing liwanag para " +
+          "dito. Sa mga araw na akala ko sapat ng mabuhay lang, ikaw ang nagpapaalala saakin na palaging " +
+          "may naghihintay.\n\n" +
+          "Gaya ng palagi kong banggit \"Kuhang kuha mo ako\" Gaya ng buwan, samahan ng lamig ng gabi, at " +
+          "dilim ng paligid, ikaw lamang ang nais tignan mula sa malayo.\n\n" +
+          "Moon lovers, indeed."
+      },
+      {
+        title: "Star",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Yes that star. Those who shine in the darkest night. But the star that's most recognizable even with " +
+          "the existence of so much stars.\n\n" +
+          "You shine.. but differently. That even when at the presence of sun, you still exist. Like, you're not " +
+          "bothered by heat. Just there.\n\n" +
+          "Lights up a dark feeling. Lights up light feeling."
+      },
+      {
+        title: "Kislap",
+        from: "Knight",
+        to: "Princess",
+        content: "Kislap ng mga bituin saiyo, ay ang pinaka paborito kong ilaw."
+      },
+      {
+        title: "Cloud",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "White, peaceful. That is what cloud is for me. You're like a peace after a war, the one who values " +
+          "balance over power.\n\n" +
+          "Just as high as cloud is your standing in my heart."
+      },
+      {
+        title: "Alon",
+        from: "Knight",
+        to: "Princess",
+        content: "Kung may alon mang gusto kong magpadala, ikaw yon."
+      },
+      {
+        title: "Seaside",
+        from: "Knight",
+        to: "Princess",
+        content: "Your presence is as peaceful and calm, like a seaside"
+      },
+      {
+        title: "Isla",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sabi nila wala daw nabubuhay na parang isla sa gitna ng dagat. Naniniwala ako, at kung meron man " +
+          "akong gustong makasama na maglakbay sa mundong ito, ikaw yon."
+      },
+      {
+        title: "Bundok",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Bago ang ganda sa tuktok ng bundok. Mayroon munang mahabang lakad, hirap, at tarik. Ngunit " +
+          "handa akong suungin ang kahit ano. Upang masaksihan ang ganda ng tanawin. Ikaw."
+      },
+      {
+        title: "Pagaspas",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Pagaspas at huni ng mga ibon. Ganoon ko mailalarawan ang presensyang tangan tangan mo.\n" +
+          "Tahimik, ngunit malaya."
+      },
+      {
+        title: "Dawn",
+        from: "Knight",
+        to: "Princess",
+        content: "The dawn like feeling of your voice. The start of a beautiful day, is a beautiful dawn."
+      },
+      {
+        title: "Pink",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Favorite. If pink became a human, it's you. From personality, to looks. It looks like it's you, more than " +
+          "color itself. I thought pink ribbon is the most beautiful ever, until I saw you smirk.\n\n" +
+          "Whether what shade of pink, it will always boils down on how are you so damn lovable, yet so " +
+          "powerful, almost sacred.\n\n" +
+          "Pink and You."
+      },
+      {
+        title: "Roses",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Pink roses to be exact. I hate flowers, they make me remember that good thing doesn't last.. with " +
+          "exception to Pink Roses. Because, even when they decay, they last.\n\n" +
+          "Just like when your eyebrow is arching. Your smile still last. Even when there's a confusion in your " +
+          "eyes, you still smile.\n\n" +
+          "Damn these flowers call themself beautiful, when you already exist.\n" +
+          "Nothing in this world is as beautiful as Pink Roses.\n" +
+          "You."
+      },
+      {
+        title: "Kulay",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Kahel. Ito ang iyong kulay, ayoko sa kulay na ito.. iyon ang sabi ko. Ngunit ng malamang may isang " +
+          "malalim na dahilan ka upang mahalin ang kahel. Doon ko nasimulang gustuhin ang kahel, pati ikaw."
+      },
+      {
+        title: "Bahaghari",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Hindi sapat ang isang kulay lang upang mailarawan ka. Pula sa personalidad. Asul sa mga ngiti. Violet " +
+          "ang dating. Orange ang talim. Yellow ang awra. Green ang pakiramdam. At asul ang mga ngiti.\n" +
+          "Indigo, dahil kakaiba. Ikaw ang bahagharing parang regalo sa kasal ng mga tikbalang."
+      },
+      {
+        title: "Lioness",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "A Leo.\n" +
+          "You possess what a lion has. The will to rule. The pride to stand tall. The authority to command. You " +
+          "could demand silence with nothing but a roar.\n\n" +
+          "Your strong personality resembles a lion's fangs. Sharp enough to command respect, yet capable of " +
+          "leaving a lasting impression.\n\n" +
+          "With so much respect, I've never been intimidated by someone who shares the same nature as mine.\n" +
+          "Until I met you."
+      },
+      {
+        title: "Precious",
+        from: "Knight",
+        to: "Princess",
+        content: "Like a dandelion that just being one with wind. You are that, to word precious."
+      },
+      {
+        title: "Pintig",
+        from: "Knight",
+        to: "Princess",
+        content: "Halos kasing tunog ng bulkang pasabog, ang tugtog ng aking puso sa tuwing ika'y malapit."
+      },
+      {
+        title: "Heartbeat",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "The best sound a human can ever hear. It can pound, it can be the calmest. But, neither of that can " +
+          "actually describe what my heartbeat says. He knows what's the sound of yours.\n\n" +
+          "My heartbeat knows yours, in every second. It is like music, but in the most bizarre form.\n\n" +
+          "My heart knows yours, as if they were childhood friends. As if they had known each other long before " +
+          "we ever did."
+      },
+      {
+        title: "Puso",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Akala ko walang kahit anong dahilan ang makakapag sabi saakin ng kaugnayan ng pagmamahal sa " +
+          "puso. Akala ko, ang pagmamahal galing sa ibang parte, o basta nandyan lamang.\n\n" +
+          "Hanggang sa maramdaman kong umukit ang pangalan mo sa puso ko. At ng maramdaman kong " +
+          "humapdi ito.\n\n" +
+          "Ngayon, naniniwala akong mula sa puso ang pagmamahal.\n" +
+          "Ebidensya?\n" +
+          "Ikaw."
+      },
+      {
+        title: "Gravity",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "The pull movement of your aura is just hard to fight to. Like a gravity when lifting. It became hard to " +
+          "resist, that's why i'm here."
+      },
+      {
+        title: "Drive",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I don't really know what emotion I possess when i'm wherever I am. Happy? Sad? I don't know, maybe i'm " +
+          "not self aware. But, I know to myself that there's an emotion that only you could drive. That feeling " +
+          "of intense happiness, is just another level.\n\n" +
+          "I never know myself before, until I met you."
+      },
+      {
+        title: "Enchantment",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "The feels of you is dying and living at the same time. It almost feels like a curse, that is given when " +
+          "someone looks at you, and dares to stare. You're way too enchanting. Not realistic.\n\n" +
+          "You're that much. You're almost like indescribable that Enchantment is the most fitting way, yet it is " +
+          "not a true word.\n\n" +
+          "I learned something because of you. That the true magic was never meant to find in fairytales or " +
+          "spells, it is within your smile."
+      },
+      {
+        title: "ineffable",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Those words are just to define what my feelings for you is. But, describe you? Requires a century of knowledge.\n\n" +
+          "If someone were to ask me to describe you, I would say ineffable. Way too extraordinary to be " +
+          "describe using a mere human letters.\n\n" +
+          "Even ineffable itself is understatement."
+      },
+      {
+        title: "Beyond",
+        from: "Knight",
+        to: "Princess",
+        content: "My feelings for you is beyond of every words in this. But, i'll do it. For my human self."
+      },
+      {
+        title: "Miracle",
+        from: "Knight",
+        to: "Princess",
+        content: "Miracle, if it is existing, I would wish for you."
+      },
+      {
+        title: "Tinig",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Kung mayroong ingay man ang gustong marinig, iyon ay ang mala anghel mong tinig. Rehistro nito " +
+          "ay parang may kung anong kakaibang pakiramdam."
+      },
+      {
+        title: "Echo",
+        from: "Knight",
+        to: "Princess",
+        content: "Your voice is echoing in my heart, like it is ordering me to not stop liking you."
+      },
+      {
+        title: "Song",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "You're like a song to my overthinking mind.\n" +
+          "I'm way too overthinker, one thing to shut it off? Listen to song. Or talk to you. One thing to survive the " +
+          "doubt in me, is to have short yet fun conversation with you.\n\n" +
+          "I don't know if you will believe, I almost lost myself when I felt the tiredness of COE. But, then there " +
+          "you are, fighting for your dream.\n\n" +
+          "So do I."
+      },
+      {
+        title: "Whisper",
+        from: "Knight",
+        to: "Princess",
+        content: "If you want me to shout your name to the world, let me whisper in your ear."
+      },
+      {
+        title: "Pagkalinga",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Siguro, ipapaalala ko saiyong magingat gamit ang telepono, habang tumatawad sa kalsada. Siguro, " +
+          "mas pipiliin ko ang pahinga kesa ang akin.\n\n" +
+          "Hindi ko masasabi kung paano, pero ang alam ko lang, palagi kong hinihiling na sana maayos ka, " +
+          "habang nangangamba kung kaya paba ng pagod ko.\n\n" +
+          "Hindi dahil mas pinipili kita kesa sa sarili ko, kundi dahil ang pagpili sayo ay pagpili saakin."
+      },
+      {
+        title: "Comfort",
+        from: "Knight",
+        to: "Princess",
+        content: "There's a most fascinating term to describe someone that gives peace to me, your comfort"
+      },
+      {
+        title: "Warmth",
+        from: "Knight",
+        to: "Princess",
+        content: "If there's a comfort I wanted to feel, it is your warmth."
+      },
+      {
+        title: "Solace",
+        from: "Knight",
+        to: "Princess",
+        content: "In a world full of chaos. You're my solace.\nAnd I dreamed of being yours too."
+      },
+      {
+        title: "Silence",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If there's a moment I want to share with you, it is a silence. Where our mind just shut off. Looking at " +
+          "the sunset.\n\n" +
+          "That kind of therapy is just something i'd wish. It would heal an 18 years of confusement.\n" +
+          "Because, how can I be confuse?\n" +
+          "I'm sure with you."
+      },
+      {
+        title: "Takbo",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Mabilis ang takbo ng buhay, kailangan palaging handa, palaging bukas ang isip.\n" +
+          "Ngunit, noong nasilayan kita, parang nakakapagod ng manakbo. Gusto kong sabayan lang kita, " +
+          "gusto kong sumabay lang sa kalmadong pag-iral mo.\n\n" +
+          "Naramdaman kong hindi mataranta nang dahil sa mga ngiti mo."
+      },
+      {
+        title: "Inspiration",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "My plan was just to be a normal student.\n" +
+          "However, your aura demands a whole 'nother level. So, when there's quiz, I always think how to " +
+          "conquer it, so that you will be somehow.. amaze. You inspire ME to be ME in a world, where doubt is " +
+          "bigger than what it should be.\n\n" +
+          "You are my foundation. My column. My beam. My slab. The concrete and water in my sandy life. The " +
+          "static in my rigid body. The science in my physics. The math in my calculus.\n\n" +
+          "You are the engineering in my dream."
+      },
+      {
+        title: "Better",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "A word I want to dedicate for myself.\n" +
+          "I want myself to be better, to the point that you don't have to ask if my feelings are real. It is not that " +
+          "i'm more of a pimp than better, it's just that the best version of me.\n\n" +
+          "Dedicated for myself, but the reason is always YOU."
+      },
+      {
+        title: "Rock",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I'm competitive as rock especially with other people. I never let this down. Especially, the time I met " +
+          "you. I outfought my own idea that i'm no better.\n\n" +
+          "I can never compete with myself. I'm stronger than i'm. \"I'll be better\" then slack off the next day. But " +
+          "then, there's you.\n\n" +
+          "I'll be better. Just like rock that is peeled, there are shiny stone beneath. I want to be better for myself.\n" +
+          "So, I can do better with you."
+      },
+      {
+        title: "Pen",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "You're like a pen, to my paper. I've never had someone before that I actually uhm talked to. I don't " +
+          "have the courage to try. I always believed, that I don't have what it takes.\n\n" +
+          "Until you.. again. I never really experience anything that you've let me. I'm just kind of larping " +
+          "whenever they are talking about women and I joined. I don't know anything.\n\n" +
+          "I liked someone before, that's true. But, never to this extent.\n" +
+          "You made me do something new."
+      },
+      {
+        title: "Hakbang",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Narito ang paunang hakbang palapit man o palayo sa buhay mo. Kaya't sana malaman mong nais " +
+          "kitang makilala higit sa kung paano ka nakilala ng iba."
+      },
+      {
+        title: "Daan",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Lahat ng kayamanan mula ng palabas ng mga pirata ay may daan na kailangang sundan. Gaya ng mga " +
+          "ngiti mo, handa akong sundan ang mga ito."
+      },
+      {
+        title: "Sabado",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sabi sa kanta nakalaan daw sa iba ang kanilang sabado. Kasi, pahinga. Pero ako, pipiliin kong ibigay " +
+          "saiyo ang mga araw na ako'y pagod. Upang maramdaman mong sapat na ang presensya mo upang " +
+          "pagalingin ang kasukasuang ngalay, at utak na pagod.\n\n" +
+          "Ipapakita ko saiyong walang pagod at abalang araw ang kayang humarang sa pagmamahal na meron ako.\n\n" +
+          "Para kanino ang sabado ko?\n" +
+          "Para ipagbunying masaya akong nariyan ka."
+      },
+      {
+        title: "Kasama",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Gusto ko kasama kita. Sa mga araw na malungkot. Masaya. Kahit anong araw man ito. Basta ikaw, sapat na."
+      },
+      {
+        title: "Respect",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If there's a word that's not love to describe how I feel. It is RESPECT. I respect people who have their " +
+          "own. Own personality, belief, arrogance, ego, pride and whatever you can name your own. You are " +
+          "not just existing, you are writing a whole book of greatness.\n\n" +
+          "I respect you, more than I respect the word \"Respect.\" It goes that beyond. It goes that far.\n\n" +
+          "I don't have to explain, you are respectable, you are lovable. Because YOU are YOU."
+      },
+      {
+        title: "Window",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "You peek at the window wherever you want to see something new. That's what you are to me. You're " +
+          "showing what I've never seen before in someone.\n\n" +
+          "However, fragile, requires a careful consideration.\n" +
+          "So just like how i'm scared to be scolded by Mama whenever our window rang.\n\n" +
+          "That's how scared i'm to lose you."
+      },
+      {
+        title: "Remember",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Remembering is what I think i'm best off. Yet, I still forget how to not react on your presence. Any kind.\n\n" +
+          "When you smile. When you're tired. It's just that I always forget that we're two individuals.\n" +
+          "I can remember your smile.\n" +
+          "I can't remember how to not react."
+      },
+      {
+        title: "Pretend",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If someone ask if I like someone? I would say no.\n" +
+          "And that \"No.\" is you. Not because i'm not proud that I like you nor because i'm proud. Because, I " +
+          "want you to know that I like you even when no one knows.\n\n" +
+          "In a world where privacy is being taken, I only want you to know how I like you, the way I like you."
+      },
+      {
+        title: "Secret",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "You will always be my secret. When asked who's behind \"about you\" \"falling for you\" and i'll say " +
+          "\"Secret\" You are always that."
+      },
+      {
+        title: "Pagitan",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa pagitan nating dalawa, may mga bitak na hindi na kayang ayusin. Ngunit pipiliin ko paring ika'y mahalin."
+      },
+      {
+        title: "Salamin",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Kung may salamin man sainyo na kayang makita mo ang nakita ko, subukan mong sumilip. Upang " +
+          "masaksihan mo ang puno ng pagibig kong puso."
+      },
+      {
+        title: "Kamay",
+        from: "Knight",
+        to: "Princess",
+        content: "Gusto kong sabihin na kamay mo lang ang nais hawakan ng aking mga kamay. Hindi sa iba, sayo."
+      },
+      {
+        title: "Gentle",
+        from: "Knight",
+        to: "Princess",
+        content: "I will offer you gentleness, like how you are suppose to be treated."
+      },
+      {
+        title: "Blind",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If I were to get blind, your face is something that I wouldn't forget. That smile. That cute nose. That " +
+          "sleepy eyes. Those cute little lips. That long hair.\n\n" +
+          "It's carve in my memory. That only your beauty stands among all.\n" +
+          "There's no such hindrance to not know you."
+      },
+      {
+        title: "Dalisay",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Hindi ito si Cardo. Pero gaya ni Cardo malinis, hindi namamatay at maayos ang aking hangarin.\n" +
+          "Ipakita sayo ang mundong punong puno ng pagmamahal.\n\n" +
+          "Kaya't huwag mo sanang kalimutang palaging alagaan ang iyong sarili. Dadalhin pa kita sa kapehang " +
+          "may capybara.\n\n" +
+          "Dalisay na pagmamahal."
+      },
+      {
+        title: "Devotion",
+        from: "Knight",
+        to: "Princess",
+        content: "Love? Kind of. But more like a devotion. The way I supposed to give my all for you."
+      },
+      {
+        title: "Iris",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If I never told you before, iris is the favorite.\n" +
+          "Iris-giving up everything for love. Just like how it was portray, i'm ready for everything. I also don't " +
+          "want the world to see me. But, I wanted you to see me. I wanted you to look at me.\n\n" +
+          "It was never a song for me, it is my savior, song that erases doubt in me. It is the most beautiful song " +
+          "ever made.\n\n" +
+          "Everything is just perfect, like it's made for something about you.\n" +
+          "And if there's a forever I could gave up.. it's for you."
+      },
+      {
+        title: "Hiling",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Kung bibigyan ako ng isang kahilingan, hindi kita hihilingin.\n\n" +
+          "Mas gugustuhin kong hilinging mabura ka sa kahit anong alaala ko. Hindi dahil ayaw ko saiyo. Kundi " +
+          "upang patunayang walang kahit anong hiling ang makakapagbura noon.\n\n" +
+          "Hindi ako. Hindi ikaw. Wala. Dahil kahit makalimutan ng isip at puso ko. Pamilyar ang sistema ko sa " +
+          "halimuyak ng iyong kalooban.\n\n" +
+          "Kahit ang kandila."
+      },
+      {
+        title: "Dalangin",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Ang tanging dalangin? Makita kang mas masaya. Hiling kong palagi mong makita ang mga bagay na " +
+          "magpapalakas saiyong loob. Sana palagi mong piliing magpatuloy kahit gano kahirap ang ibinibigay.\n\n" +
+          "Kahit pa mabagal. Sana piliin mong magpatuloy sa pangarap mong buhay.\n\n" +
+          "Sayo ang bawat dalangin."
+      },
+      {
+        title: "Nandito",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa mundong patuloy ang pagbabago, sana alam mong nandito lamang ako. Handang tumulong.\n" +
+          "Manalangin para saiyo. Nandito ako, handang palaging nandyan.\n\n" +
+          "Kaya't kapag nawawalan ka ng pag-asa, palagi mong isiping nandito lamang ako, naniniwalang kaya mo.\n\n" +
+          "Kasi ikaw yan."
+      },
+      {
+        title: "Promise",
+        from: "Knight",
+        to: "Princess",
+        content: "I promise that when there's no one is with you, count me in, always."
+      },
+      {
+        title: "Save",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If there's a memory I want to keep. It's the memory with you in it.\n" +
+          "Because, that time is where I didn't hold back happiness. I never get anxious that it's fun. I never " +
+          "Imagine being free for a loaded mind.\n\n" +
+          "Special place in my heart?\n" +
+          "Nah.\n" +
+          "You own my heart. You're saved here. Always."
+      },
+      {
+        title: "Orasan",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Alam kong hindi kayang ibalik ang orasan. Pero mangyayari man ito, pipiliin ko parin ang mga ngiti " +
+          "mo kesa sa iba."
+      },
+      {
+        title: "Kapalaran",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Ano man ang mangyari pagkatapos ng lahat ay pipiliin ko paring piliin ka. Kahit sa mundo na ang " +
+          "tanging sagot sa lahat ay pag alis, mananatili ako.\n\n" +
+          "Kapalaran kalang. Nagmamahal ako."
+      },
+      {
+        title: "Distance",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "I know to myself that there's no distance that could stop me from falling for you. That's why I brought " +
+          "this feeling somewhere far. Yet, it's always you."
+      },
+      {
+        title: "Certain",
+        from: "Knight",
+        to: "Princess",
+        content: "If there's a certain in this world, it is my feelings for you."
+      },
+      {
+        title: "Sayo",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Awit ng munimuni. Gaya ng sabi sa kanta \"Kahit mawala kapa, ang damdamin ko'y sayong sayo.\"\n" +
+          "Ikaw ang gusto ko. Kahit sa mga araw na hindi mo kayang gustuhin. Sayong sayo.\n\n" +
+          "Hindi dahil hindi ko kaya, kundi dahil gusto ko. Dahil gusto ko, hindi ko kaya."
+      },
+      {
+        title: "Irog",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Irog, malalim na salita para sa minamahal. Hindi kita tatawaging ganyan, hanggat hindi mo sinasabi.\n" +
+          "Ngunit para saakin, ikaw ang aking iniirog."
+      },
+      {
+        title: "Wakas",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Hindi ito ang wakas na dulo. Ito yung panahong winakasan ko na ang pagsasabing ako lang ay nahumaling.\n\n" +
+          "Ngunit hindi. Gusto na kitang kasama maging masaya."
+      },
+      {
+        title: "Surrender",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "If you're reading this. This is after tour. I'd surrender. I like you.. soooo much. That even when i'm " +
+          "asleep, I still see you. It's like a feeling that I dont have a choice but to like you. My body can't even refuse.\n\n" +
+          "That red outfit fits your cuteness, so much."
+      },
+      {
+        title: "Amin",
+        from: "Knight",
+        to: "Princess",
+        content:
+          "Sa puntong ito ng buhay na meron ako. Ngayon ko lang naramdaman ang saya at takot ng pag amin, " +
+          "hindi ko alam, nasubukan ko naman na. Pero hindi pala ibig sabihin non, mawawala na.\n\n" +
+          "Ngunit, hindi ibig sabihin na hindi na dapat pang gawin. Dahil karapat dapat kang laanan ng pag " +
+          "amin, kahit dulot ay takot.\n\n" +
+          "Gusto kita, sa lahat ng paraan."
+      },
+      {
+        title: "Confession",
+        from: "Knight",
+        to: "Princess",
+        content: "I like you so much."
+      }
+    ];
+
+    const titleScreen = document.getElementById("title-screen");
+    const libraryScreen = document.getElementById("library-screen");
+    const readerScreen = document.getElementById("reader-screen");
+
+    const cardsGrid = document.getElementById("cards-grid");
+    const searchInput = document.getElementById("search-input");
+    const countTag = document.getElementById("count-tag");
+
+    const letterTitle = document.getElementById("letter-title");
+    const letterMeta = document.getElementById("letter-meta");
+    const letterContent = document.getElementById("letter-content");
+    const progressText = document.getElementById("progress-text");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const letterBox = document.getElementById("letter-box");
+
+    let currentIndex = 0;
+
+    function showScreen(target) {
+      [titleScreen, libraryScreen, readerScreen].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderCards(query = "") {
+      const q = query.trim().toLowerCase();
+      cardsGrid.innerHTML = "";
+      let visibleCount = 0;
+
+      CONFESSIONS.forEach((item, idx) => {
+        const match = !q || item.title.toLowerCase().includes(q) || item.content.toLowerCase().includes(q);
+        if (!match) return;
+        visibleCount++;
+
+        const card = document.createElement("div");
+        card.className = "word-card" + (idx % 2 === 1 ? " alt-border" : "");
+        card.innerHTML = `
+          <span class="word-num">#${String(idx + 1).padStart(3, "0")}</span>
+          <h3 class="word-title">${item.title}</h3>
+          <p class="word-preview">${item.content.replace(/\n+/g, " ")}</p>
+        `;
+        card.addEventListener("click", () => openConfession(idx));
+        cardsGrid.appendChild(card);
+      });
+
+      countTag.textContent = `${visibleCount} ${visibleCount === 1 ? "word" : "words"}`;
+    }
+
+    function openConfession(index) {
+      currentIndex = index;
+      const item = CONFESSIONS[index];
+      letterTitle.textContent = item.title;
+      letterMeta.textContent = `From: ${item.from}  |  To: ${item.to}`;
+      letterContent.textContent = item.content;
+      progressText.textContent = `Confession ${index + 1} of ${CONFESSIONS.length}`;
+      prevBtn.disabled = index <= 0;
+      nextBtn.disabled = index >= CONFESSIONS.length - 1;
+      showScreen(readerScreen);
+    }
+
+    document.getElementById("proceed-btn").addEventListener("click", () => showScreen(libraryScreen));
+    document.getElementById("back-title-btn").addEventListener("click", () => showScreen(titleScreen));
+    document.getElementById("back-collection-btn").addEventListener("click", () => showScreen(libraryScreen));
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) openConfession(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < CONFESSIONS.length - 1) openConfession(currentIndex + 1);
+    });
+
+    searchInput.addEventListener("input", (e) => renderCards(e.target.value));
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    letterBox.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    letterBox.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && currentIndex < CONFESSIONS.length - 1) {
+          openConfession(currentIndex + 1);
+        } else if (dx > 0 && currentIndex > 0) {
+          openConfession(currentIndex - 1);
+        }
+      }
+    }, { passive: true });
+
+    renderCards();
+  </script>
+</body>
+</html>
